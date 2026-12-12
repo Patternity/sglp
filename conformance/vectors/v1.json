@@ -1,0 +1,52 @@
+{
+  "headers": [
+    {"name":"red field", "hex":"53474c50010300008001000001000000","type":3,"length":384,"sequence":1},
+    {"name":"heartbeat", "hex":"53474c50010600000000000002000000","type":6,"length":0,"sequence":2},
+    {"name":"wrap boundary","hex":"53474c500106000000000000ffffffff","type":6,"length":0,"sequence":4294967295},
+    {"name":"after wrap","hex":"53474c50010600000000000000000000","type":6,"length":0,"sequence":0},
+    {"name":"maximum length","hex":"53474c50010800000000010000000000","type":8,"length":65536,"sequence":0},
+    {"name":"magic","hex":"00474c50010300008001000001000000","error":"InvalidMagic"},
+    {"name":"version","hex":"53474c50020300008001000001000000","error":"UnsupportedVersion"},
+    {"name":"type","hex":"53474c50010000008001000001000000","error":"UnknownMessage"},
+    {"name":"flags","hex":"53474c50010301008001000001000000","error":"ReservedFlags"},
+    {"name":"oversized","hex":"53474c50010300000100010001000000","error":"OversizedPayload"},
+    {"name":"nonempty heartbeat","hex":"53474c50010600000100000002000000","error":"InvalidLength"}
+  ],
+  "control": [
+    {"type":1,"valid":true,"json":{"protocolVersion":1,"applicationId":"org.example.game","applicationName":"Example Game","token":"0000000000000000000000000000000000000000000000000000000000000000","capabilities":["directional-lighting","events","future-extension"],"field":{"width":32,"height":16,"format":"rgb8-srgb","targetFps":30}}},
+    {"type":2,"valid":true,"json":{"protocolVersion":1,"sessionId":"c23d6dc6bda24bd9b4e5e95c49953094","capabilities":["directional-lighting","events"],"field":{"width":32,"height":16,"format":"rgb8-srgb","maxFps":30,"staleAfterMs":500},"heartbeatIntervalMs":1000,"idleTimeoutMs":3000,"maxPayloadBytes":65536,"eventLimits":{"maxDurationMs":10000,"maxEventsPerSecond":10,"maxActiveEvents":32,"maxPriority":2}}},
+    {"type":4,"valid":true,"json":{"id":"damage-1042","name":"player.damage","color":"#FF0000","intensity":0.8,"durationMs":500,"priority":2,"direction":[1,0,0],"spreadDegrees":90}},
+    {"type":4,"valid":false,"json":{"id":"a","name":"event","color":"#FF0000","intensity":1,"durationMs":500,"direction":[0,0,0]}},
+    {"type":4,"valid":false,"json":{"id":"a","name":"event","color":"#FF0000","intensity":1,"durationMs":500,"spreadDegrees":90}},
+    {"type":4,"valid":false,"json":{"id":"a","name":"event","color":"#FF0000","intensity":1.1,"durationMs":500}},
+    {"type":4,"valid":false,"json":{"id":"a","name":"event","color":"#FF0000","intensity":1,"durationMs":0}},
+    {"type":4,"valid":false,"json":{"id":"a","name":"event","color":"#FG0000","intensity":1,"durationMs":500}},
+    {"type":9,"valid":false,"json":{"id":"a","operation":"cancel","status":"accepted"}},
+    {"type":5,"valid":false,"raw":"{\"id\":\"a\",\"i\\u0064\":\"b\"}"},
+    {"type":5,"valid":false,"raw":"{\"id\":\"a\",\"ext\":[{\"x\":0,\"x\":1}]}"},
+    {"type":5,"valid":false,"raw":"{\"id\":\"a\",\"ext\":1e999}"},
+    {"type":5,"valid":false,"raw":"{\"id\":\"a\"} {}"},
+    {"type":5,"valid":false,"raw":"[\"a\"]"}
+  ],
+  "fields": [
+    {"width":16,"height":8,"rgb":[255,0,0],"length":384},
+    {"width":32,"height":16,"rgb":[0,255,0],"length":1536},
+    {"width":64,"height":32,"rgb":[0,0,255],"length":6144},
+    {"width":128,"height":64,"rgb":[255,255,255],"length":24576}
+  ],
+  "coordinates16x8": [
+    {"name":"forward","direction":[0,1,0],"uv":[8,3.5]},
+    {"name":"right","direction":[1,0,0],"uv":[12,3.5]},
+    {"name":"left","direction":[-1,0,0],"uv":[4,3.5]},
+    {"name":"behind positive zero","direction":[0.0,-1,0],"uv":[0,3.5]},
+    {"name":"behind negative zero","direction":[-0.0,-1,0],"uv":[0,3.5]},
+    {"name":"seam from right","direction":[1,-1,0],"uv":[14,3.5]},
+    {"name":"seam from left","direction":[-1,-1,0],"uv":[2,3.5]},
+    {"name":"north pole","direction":[0,0,1],"uv":[0,0]},
+    {"name":"south pole","direction":[0,0,-1],"uv":[0,7]}
+  ],
+  "cameraRotations": [
+    {"yawRightDegrees":90,"before":[0,1,0],"after":[-1,0,0],"uv16x8":[4,3.5]},
+    {"yawRightDegrees":90,"before":[1,0,0],"after":[0,1,0],"uv16x8":[8,3.5]}
+  ]
+}
