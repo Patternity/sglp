@@ -1,0 +1,14 @@
+[package]
+name = "sglp-transport"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[dependencies]
+sglp-core.workspace = true
+tokio.workspace = true
+getrandom.workspace = true
+socket2 = "0.6"

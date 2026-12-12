@@ -1,5 +1,5 @@
 [workspace]
-members = ["crates/sglp-core"]
+members = ["crates/sglp-*"]
 resolver = "2"
 
 [workspace.package]
@@ -7,3 +7,13 @@ edition = "2021"
 rust-version = "1.85"
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/Patternity/sglp"
+
+[workspace.dependencies]
+sglp-core = { path = "crates/sglp-core" }
+sglp-transport = { path = "crates/sglp-transport" }
+sglp-client = { path = "crates/sglp-client" }
+sglp-server = { path = "crates/sglp-server" }
+tokio = { version = "1.44", features = ["rt", "macros", "net", "io-util", "sync", "time"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+getrandom = "0.3"

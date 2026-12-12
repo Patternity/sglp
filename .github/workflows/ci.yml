@@ -19,7 +19,10 @@ jobs:
       - run: rustup toolchain install stable --profile minimal --component rustfmt,clippy
       - run: cargo +stable fmt --all --check
       - run: cargo +stable clippy --locked --workspace --all-targets --all-features -- -D warnings
-      - run: cargo +stable test --locked --workspace
+      - name: Test all crates, TCP sessions, and provider activation
+        run: cargo +stable test --locked --workspace
+      - name: Smoke-test the CLI with an embedded sender and receiver
+        run: cargo +stable run --locked -p sglp-demo -- benchmark --duration 1
       - run: cargo +stable doc --locked --workspace --no-deps
   msrv:
     runs-on: ubuntu-latest

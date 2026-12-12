@@ -549,13 +549,13 @@ impl ControlMessage {
             "payload length",
         )?;
         let value = match kind {
-            MessageType::Hello => Self::Hello(parse(payload)?),
-            MessageType::Welcome => Self::Welcome(parse(payload)?),
-            MessageType::EventTrigger => Self::EventTrigger(parse(payload)?),
-            MessageType::EventCancel => Self::EventCancel(parse(payload)?),
-            MessageType::Error => Self::Error(parse(payload)?),
-            MessageType::EventResult => Self::EventResult(parse(payload)?),
-            MessageType::SourceStatus => Self::SourceStatus(parse(payload)?),
+            MessageType::Hello => Self::Hello(parse_control_object(payload)?),
+            MessageType::Welcome => Self::Welcome(parse_control_object(payload)?),
+            MessageType::EventTrigger => Self::EventTrigger(parse_control_object(payload)?),
+            MessageType::EventCancel => Self::EventCancel(parse_control_object(payload)?),
+            MessageType::Error => Self::Error(parse_control_object(payload)?),
+            MessageType::EventResult => Self::EventResult(parse_control_object(payload)?),
+            MessageType::SourceStatus => Self::SourceStatus(parse_control_object(payload)?),
             MessageType::Heartbeat if payload.is_empty() => Self::Heartbeat,
             MessageType::Goodbye if payload.is_empty() => Self::Goodbye,
             MessageType::Heartbeat | MessageType::Goodbye => return Err(Error::InvalidLength),
@@ -566,7 +566,12 @@ impl ControlMessage {
     }
 }
 
-fn parse<T: DeserializeOwned>(payload: &[u8]) -> Result<T, Error> {
+/// Parse an exact JSON object, rejecting duplicate keys even in ignored properties.
+pub fn parse_control_object<T: DeserializeOwned>(payload: &[u8]) -> Result<T, Error> {
+    require(
+        payload.len() <= MAX_PAYLOAD_BYTES as usize,
+        "payload length",
+    )?;
     let mut decoder = serde_json::Deserializer::from_slice(payload);
     decoder
         .deserialize_map(UniqueKeys)
@@ -631,4 +636,15 @@ impl<'de> Visitor<'de> for UniqueKeys {
     fn visit_unit<E: de::Error>(self) -> Result<(), E> {
         Ok(())
     }
+}
+
+/// Recover an event ID for a syntactically valid request that failed typed validation.
+pub fn event_request_id(payload: &[u8]) -> Result<String, Error> {
+    #[derive(Deserialize)]
+    struct RequestId {
+        id: String,
+    }
+    let request: RequestId = parse_control_object(payload)?;
+    require(printable_ascii(&request.id, 64), "id")?;
+    Ok(request.id)
 }
