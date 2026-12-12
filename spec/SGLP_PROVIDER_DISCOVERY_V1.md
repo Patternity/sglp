@@ -1,0 +1,21 @@
+# SGLP Provider Discovery v1 (experimental)
+
+Discovery is a same-user registration convention independent of lighting wire v1. A provider ID is 1–64 lowercase ASCII letters, digits, dots, underscores or hyphens, beginning with a letter or digit. Windows reserved device names are invalid on all platforms. A record contains an ID, a nonempty list of supported wire major versions, a concrete IPv4 loopback endpoint, and an absolute canonical executable path. The file is <code>providers/&lt;id&gt;.json</code> under a per-user registry. A separate `selection.json` contains the user-selected ID and an explicit `allowActivation` boolean. Without a selection there is no default. If activation is approved, `approvedProvider` stores an exact copy of the selected record. Re-registering a different endpoint, executable or version list requires renewing activation consent. Registration alone never authorizes launch.
+
+## Location and authority
+
+The host supplies an explicitly trusted registry root or uses the library's per-user default. On Linux this is `$XDG_CONFIG_HOME/sglp` or `$HOME/.config/sglp`. On Windows use `%LOCALAPPDATA%/SGLP`, with a user-only inherited ACL. On macOS use `~/Library/Application Support/SGLP`. This implementation uses files on all three platforms. Registry keys, Launch Services activation, bundle registration and platform UI are future adapters. System-wide registration and network discovery are outside this model.
+
+Only trusted local code acting for the user should write registration or selection. Files have a 16 KiB limit. Existing symbolic links at managed paths are rejected. Unix checks ownership and disallows group or other access to managed files and directories. On Windows the containing profile directory and its ACL are part of the trust contract. The registry does not defend against another process with the same account privileges or a compromised executable.
+
+## Activation
+
+Resolve the selected compatible local record. Probe its endpoint for TCP availability. If unavailable and activation is allowed, acquire a per-provider local advisory lock. Recheck registration, selection, and availability under the lock before launching. Use direct process execution with no shell or custom command arguments, disconnect standard input and output, and set `SGLP_LAUNCH_ORIGIN=game` and `SGLP_ENDPOINT` in the child environment. The launcher passes only a small allowlist of OS, profile, and desktop environment variables. The executable treats that origin as a request to start in the background without showing a window or taking focus. A system startup integration can set the origin to `startup`. The absence of an origin indicates a manual launch. Origin is an advisory UI hint.
+
+A single bounded deadline covers waiting for the lock and endpoint readiness. Concurrent callers share a successful launch by rechecking under the lock. Providers must coordinate their own single instance, including manual launches, subprocess startup and retries after a timeout. Launching does not imply a successful lighting handshake. Missing provider, unsupported wire version, denied activation, startup failure and deadline expiration remain distinct outcomes. The SDK never terminates the provider. The provider owns exit policy after sessions end.
+
+## Credentials and identity
+
+Registration files, launch arguments and launch metadata contain no credentials. Resolve the bearer token through a caller-supplied credential mechanism, such as a trusted platform credential store or a user-only file provisioned through explicit pairing. Bind the retrieved credential to the chosen provider ID. A TCP readiness probe does not establish provider identity. Lighting v1 authenticates the client to the provider only. A same-user process able to impersonate the selected endpoint can receive a bearer token. Hosts needing mutual identity must establish it out of band or use a future protocol revision.
+
+The Rust API exposes `Registry::credential_for` for a caller-provided credential store and `read_token_file` for a pre-provisioned user-only token file. On Unix the helper checks the file owner's UID and permission bits. On Windows the host must place the file beneath a profile directory whose ACL is private.
